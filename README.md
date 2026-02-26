@@ -205,38 +205,6 @@ All endpoints (except health and SSE) require `X-API-Key` header. Task submissio
 
 ---
 
-## Trade-offs and Shortcuts
-
-1. **Simulated work**: Tasks sleep rather than doing real computation. The simulation faithfully models the timing, progress reporting, and failure modes that would exist in production.
-
-2. **In-memory SSE registry**: SSE connections are lost on server restart. In production, we'd use Redis Pub/Sub for cross-instance event fan-out.
-
-3. **No authentication beyond API keys**: API keys are simple strings in the database. Production would use JWT tokens, OAuth2, or similar.
-
-4. **Single scheduler instance**: The scheduler runs in the same process as the API server. In production, it would be a separate service with leader election to prevent duplicate dispatching.
-
-5. **No task timeout configuration per type**: All tasks share the same 60s hung-worker timeout. Production would allow per-type timeouts.
-
-6. **MySQL as queue**: Using `SELECT FOR UPDATE SKIP LOCKED` works well at moderate scale but adds overhead at very high throughput. Production would use Redis sorted sets as the primary queue.
-
----
-
-## Production Notes
-
-If this were production code, I would add:
-
-- **Per-type task timeouts**: Different task types have different expected durations. A 30-minute report generation shouldn't trigger the same timeout as a 10-second email send.
-- **Exponential backoff on retries**: Currently retries are immediate. Production should delay retries with exponential backoff (e.g., 30s, 2min, 8min).
-- **Task priority aging**: Long-queued low-priority tasks should gradually increase in effective priority to prevent indefinite starvation.
-- **Circuit breaker pattern**: If a task type is consistently failing, stop scheduling new instances until the underlying issue is resolved.
-- **Comprehensive integration tests**: The current tests focus on unit-level logic. Production would add end-to-end tests with a real MySQL instance (using testcontainers).
-- **Metrics and alerting**: Prometheus counters for task throughput, queue depth, worker utilization. Alerts on DLQ growth rate, worker crash rate, and queue depth.
-- **Task result storage**: Large task results should be stored in object storage (S3) with a reference in the database, not inline JSON.
-- **Audit logging**: Track who submitted, cancelled, or retried each task.
-- **Graceful degradation**: If Redis is unavailable, the rate limiter falls back to in-memory (already implemented). If MySQL is slow, the scheduler should back off rather than pile up connections.
-
----
-
 ## Running Tests
 
 ```bash
