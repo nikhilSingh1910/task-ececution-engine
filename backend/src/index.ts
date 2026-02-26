@@ -68,7 +68,7 @@ async function bootstrap() {
   // Startup recovery: reset stale running tasks
   const pool = db.getPool();
   const [result] = await pool.query(
-    `UPDATE tasks SET status = 'pending', worker_id = NULL, progress = 0 WHERE status = 'running'`
+    `UPDATE tasks SET status = 'pending', worker_id = NULL, progress = 0, started_at = NULL WHERE status = 'running'`
   ) as any;
   if (result.affectedRows > 0) {
     logger.info({ count: result.affectedRows }, 'Reset stale running tasks to pending');

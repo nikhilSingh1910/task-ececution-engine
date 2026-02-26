@@ -267,10 +267,10 @@ if (require.main === module) {
     await initialize();
     await runMigrations();
     const count = await seedDatabase();
-    console.log(`Seeded ${count} tasks`);
+    logger.info({ count }, 'Seed complete');
     process.exit(0);
   })().catch((err) => {
-    console.error('Seed failed:', err);
+    logger.error({ err }, 'Seed failed');
     process.exit(1);
   });
 }
