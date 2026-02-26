@@ -1,0 +1,17 @@
+export const config = {
+  PORT: parseInt(process.env.PORT || '3000', 10),
+  DB_HOST: process.env.DB_HOST || 'localhost',
+  DB_PORT: parseInt(process.env.DB_PORT || '3306', 10),
+  DB_USER: process.env.DB_USER || 'root',
+  DB_PASSWORD: process.env.DB_PASSWORD || 'password',
+  DB_NAME: process.env.DB_NAME || 'task_engine',
+  REDIS_URL: process.env.REDIS_URL || null,
+  WORKER_COUNT: parseInt(process.env.WORKER_COUNT || '4', 10),
+  MAX_RETRIES: parseInt(process.env.MAX_RETRIES || '3', 10),
+  RATE_LIMIT_MAX: parseInt(process.env.RATE_LIMIT_MAX || '10', 10),
+  RATE_LIMIT_WINDOW_MS: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
+  SCHEDULER_INTERVAL_MS: parseInt(process.env.SCHEDULER_INTERVAL_MS || '1000', 10),
+  SSE_HEARTBEAT_MS: parseInt(process.env.SSE_HEARTBEAT_MS || '15000', 10),
+  WORKER_TIMEOUT_MS: parseInt(process.env.WORKER_TIMEOUT_MS || '60000', 10),
+  NODE_ENV: process.env.NODE_ENV || 'development',
+};
